@@ -16,16 +16,22 @@ export async function getCourseById(req: Request, res: Response) {
 }
 
 export async function createCourse(req: Request, res: Response) {
-  const { title, capacity } = req.body ?? {};
-  if (!title || !capacity) {
-    return res.status(400).json({ error: 'title y capacity son obligatorios' });
+  const { title } = req.body ?? {};
+  // capacity puede llegar como texto ("30"); Prisma espera un entero.
+  const capacity = Number(req.body?.capacity);
+  if (!title || !Number.isInteger(capacity) || capacity <= 0) {
+    return res.status(400).json({ error: 'title es obligatorio y capacity debe ser un entero mayor que 0' });
   }
   const course = await courseService.createCourse({ title, capacity });
   res.status(201).json(course);
 }
 
 export async function updateCourse(req: Request, res: Response) {
-  const { title, capacity } = req.body ?? {};
+  const { title } = req.body ?? {};
+  const capacity = req.body?.capacity === undefined ? undefined : Number(req.body.capacity);
+  if (capacity !== undefined && (!Number.isInteger(capacity) || capacity <= 0)) {
+    return res.status(400).json({ error: 'capacity debe ser un entero mayor que 0' });
+  }
   const course = await courseService.updateCourse(Number(req.params.id), { title, capacity });
   if (!course) {
     return res.status(404).json({ error: 'Curso no encontrado' });
