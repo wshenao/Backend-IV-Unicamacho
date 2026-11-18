@@ -37,3 +37,8 @@ export async function remove(id: number): Promise<boolean> {
     throw error;
   }
 }
+
+// El perfil de instructor que pertenece a una cuenta de usuario.
+export function findByUserId(userId: number) {
+  return prisma.instructor.findUnique({ where: { userId } });
+}

@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -46,6 +47,25 @@ async function main() {
     update: {},
     create: { studentId: ana.id, courseId: backend.id },
   });
+
+  // 4. Clase 7: cuentas para iniciar sesion (contrasena de prueba: Clave123*).
+  //    Se guarda el hash, nunca el texto. Los INSTRUCTOR quedan vinculados a su perfil de instructor.
+  const cuentas = [
+    { name: 'Administrador', email: 'admin@academia.edu', role: 'ADMIN' as const, instructorId: null },
+    { name: 'Williams Henao', email: 'williams@academia.edu', role: 'INSTRUCTOR' as const, instructorId: williams.id },
+    { name: 'Laura Gomez', email: 'laura@academia.edu', role: 'INSTRUCTOR' as const, instructorId: laura.id },
+  ];
+  for (const c of cuentas) {
+    const user = await prisma.user.upsert({
+      where: { email: c.email },
+      update: {},
+      // Un hash por cuenta: aunque la contrasena sea la misma, el salt hace que cada hash sea distinto.
+      create: { name: c.name, email: c.email, password: await bcrypt.hash('Clave123*', 10), role: c.role },
+    });
+    if (c.instructorId) {
+      await prisma.instructor.update({ where: { id: c.instructorId }, data: { userId: user.id } });
+    }
+  }
 
   console.log('Seed completado.');
 }

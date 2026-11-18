@@ -38,4 +38,10 @@ export async function remove(id: number): Promise<boolean> {
     }
 }
 
-    
+// El curso junto con el usuario dueno (el userId de su instructor).
+export function findWithOwner(id: number) {
+    return prisma.course.findUnique({
+        where: { id },
+        include: { instructor: { select: { userId: true } } },
+    });
+}

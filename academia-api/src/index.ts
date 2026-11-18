@@ -1,6 +1,8 @@
+import 'dotenv/config';
 import express  from 'express';
 import courseRoutes from './routes/course.routes';
 import instructorRoutes from './routes/instructor.routes';
+import authRoutes from './routes/auth.routes';
 
 const app = express();
 app.use(express.json());
@@ -12,6 +14,7 @@ app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok'});
 });
 
+app.use('/auth', authRoutes)
 app.use('/courses', courseRoutes);
 app.use('/instructors', instructorRoutes);
 
