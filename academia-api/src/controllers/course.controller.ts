@@ -6,7 +6,13 @@ import { AuthRequest } from '../middlewares/auth.middleware';
 // La validacion la hace Zod en la ruta; los errores, el middleware de errores.
 
 export async function getAllCourses(req: Request, res: Response) {
-  res.status(200).json(await courseService.listCourses());
+  const { courses, total } = await courseService.listCourses(res.locals.query);
+  // La lista va en el cuerpo y el total, en una cabecera.
+  res.set('X-Total-Count', String(total)).status(200).json(courses);
+}
+
+export async function getMyCourses(req: AuthRequest, res: Response) {
+  res.status(200).json(await courseService.listMyCourses(req.user!));
 }
 
 export async function getCourseById(req: Request, res: Response) {

@@ -38,6 +38,16 @@ export const swaggerSpec = swaggerJsdoc({
             instructorId: { type: 'integer', nullable: true, example: 1 },
           },
         },
+        // allOf = "todo lo de Course, y ademas...".
+        CourseDetail: {
+          allOf: [
+            { $ref: '#/components/schemas/Course' },
+            {
+              type: 'object',
+              properties: { enrolled: { type: 'integer', description: 'Matriculas confirmadas', example: 12 } },
+            },
+          ],
+        },
         Enrollment: {
           type: 'object',
           properties: {
@@ -48,7 +58,6 @@ export const swaggerSpec = swaggerJsdoc({
             enrolledAt: { type: 'string', format: 'date-time', example: '2026-12-02T18:30:00.000Z' },
           },
         },
-        // allOf = "todo lo de Enrollment, y ademas...".
         MyEnrollment: {
           allOf: [
             { $ref: '#/components/schemas/Enrollment' },

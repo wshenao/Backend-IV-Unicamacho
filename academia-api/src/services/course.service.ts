@@ -2,10 +2,15 @@ import * as courseRepository from '../repositories/course.repository';
 import * as instructorRepository from '../repositories/instructor.repository';
 import { CourseInput } from '../models/course.model';
 import { AuthUser } from '../models/user.model';
+import { ListCoursesQuery } from '../schemas/course.schema';
 import { AppError } from '../errors/app-error';
 
-export async function listCourses() {
-  return courseRepository.findAll();
+export async function listCourses(query: ListCoursesQuery) {
+  return courseRepository.findPage(query);
+}
+
+export async function listMyCourses(user: AuthUser) {
+  return courseRepository.findByInstructorUser(user.id);
 }
 
 export async function findCourseById(id: number) {
@@ -29,7 +34,7 @@ export async function assertOwner(id: number, user: AuthUser) {
   const course = await courseRepository.findWithOwner(id);
   if (!course) throw new AppError(404, 'Curso no encontrado', 'COURSE_NOT_FOUND');
   if (user.role !== 'ADMIN' && course.instructor?.userId !== user.id) {
-    throw new AppError(403, 'Solo el instructor dueno del curso puede modificarlo', 'NOT_COURSE_OWNER');
+    throw new AppError(403, 'Solo el instructor dueno del curso o el ADMIN pueden hacer esto', 'NOT_COURSE_OWNER');
   }
 }
 

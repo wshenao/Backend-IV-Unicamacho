@@ -1,10 +1,17 @@
 import { Router } from 'express';
-import { getAllCourses, getCourseById, createCourse, updateCourse, deleteCourse } from '../controllers/course.controller';
+import {
+  getAllCourses,
+  getMyCourses,
+  getCourseById,
+  createCourse,
+  updateCourse,
+  deleteCourse,
+} from '../controllers/course.controller';
 import { getCourseEnrollments } from '../controllers/enrollment.controller';
 import { requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { idParamSchema } from '../schemas/common.schema';
-import { createCourseSchema, updateCourseSchema } from '../schemas/course.schema';
+import { createCourseSchema, updateCourseSchema, listCoursesSchema } from '../schemas/course.schema';
 
 const router = Router();
 const id = validate(idParamSchema, 'params');
@@ -15,16 +22,25 @@ const id = validate(idParamSchema, 'params');
  * @swagger
  * /courses:
  *   get:
- *     summary: Listar todos los cursos
+ *     summary: Listar cursos, con busqueda y paginas
  *     tags: [Courses]
+ *     parameters:
+ *       - { name: search, in: query, schema: { type: string }, description: Parte del titulo }
+ *       - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+ *       - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
  *     responses:
  *       200:
- *         description: Lista de cursos
+ *         description: Una pagina de cursos
+ *         headers:
+ *           X-Total-Count:
+ *             description: Cuantos cursos hay en total
+ *             schema: { type: integer }
  *         content:
  *           application/json:
  *             schema:
  *               type: array
- *               items: { $ref: '#/components/schemas/Course' }
+ *               items: { $ref: '#/components/schemas/CourseDetail' }
+ *       400: { $ref: '#/components/responses/ValidationError' }
  *   post:
  *     summary: Crear un curso (INSTRUCTOR o ADMIN)
  *     description: Si lo crea un INSTRUCTOR, el curso queda a su nombre.
@@ -46,8 +62,30 @@ const id = validate(idParamSchema, 'params');
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  */
-router.get('/', getAllCourses);
+router.get('/', validate(listCoursesSchema, 'query'), getAllCourses);
 router.post('/', requireAuth, requireRole('INSTRUCTOR', 'ADMIN'), validate(createCourseSchema), createCourse);
+
+/**
+ * @swagger
+ * /courses/mine:
+ *   get:
+ *     summary: Mis cursos, con cuantos matriculados tiene cada uno (INSTRUCTOR)
+ *     tags: [Courses]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Los cursos del instructor del token
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items: { $ref: '#/components/schemas/CourseDetail' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ */
+// ANTES de /:id: si no, Express creeria que "mine" es un id.
+router.get('/mine', requireAuth, requireRole('INSTRUCTOR'), getMyCourses);
 
 /**
  * @swagger
@@ -87,7 +125,7 @@ router.get('/:id/enrollments', requireAuth, requireRole('INSTRUCTOR', 'ADMIN'), 
  *         description: El curso
  *         content:
  *           application/json:
- *             schema: { $ref: '#/components/schemas/Course' }
+ *             schema: { $ref: '#/components/schemas/CourseDetail' }
  *       400: { $ref: '#/components/responses/ValidationError' }
  *       404: { $ref: '#/components/responses/NotFound' }
  *   put:

@@ -7,12 +7,48 @@ function isNotFound(error: unknown): boolean {
     return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025';
 }
 
-export function findAll () {
-    return prisma.course.findMany({ orderBy: {id: "asc"} });
+// Cada curso con el numero de matriculas confirmadas, en UNA sola consulta.
+const withEnrolled = {
+    _count: { select: { enrollments: { where: { status: 'CONFIRMED' } } } },
+} satisfies Prisma.CourseInclude;
+
+type CourseRow = Course & { _count: { enrollments: number } };
+
+// De { ..., _count: { enrollments: 12 } } a { ..., enrolled: 12 }
+function toCourse({ _count, ...course }: CourseRow) {
+    return { ...course, enrolled: _count.enrollments };
 }
 
-export function findById(id: number){
-    return prisma.course.findUnique({ where: {id} });
+export async function findPage({ search, page, limit }: { search?: string; page: number; limit: number }) {
+    const where: Prisma.CourseWhereInput = search
+        ? { title: { contains: search, mode: 'insensitive' } }
+        : {};
+    const [rows, total] = await Promise.all([
+        prisma.course.findMany({
+            where,
+            orderBy: { id: 'asc' },
+            skip: (page - 1) * limit,
+            take: limit,
+            include: withEnrolled,
+        }),
+        prisma.course.count({ where }),
+    ]);
+    return { courses: rows.map(toCourse), total };
+}
+
+export async function findById(id: number) {
+    const row = await prisma.course.findUnique({ where: { id }, include: withEnrolled });
+    return row ? toCourse(row) : null;
+}
+
+// Los cursos del instructor que corresponde a una cuenta de usuario.
+export async function findByInstructorUser(userId: number) {
+    const rows = await prisma.course.findMany({
+        where: { instructor: { userId } },
+        orderBy: { id: 'asc' },
+        include: withEnrolled,
+    });
+    return rows.map(toCourse);
 }
 
 export function create(data: CourseInput) {
