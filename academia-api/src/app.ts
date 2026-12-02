@@ -1,16 +1,24 @@
 import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import courseRoutes from './routes/course.routes';
 import instructorRoutes from './routes/instructor.routes';
 import authRoutes from './routes/auth.routes';
 import { errorMiddleware, notFoundMiddleware } from './middlewares/error.middleware';
 import { swaggerSpec } from './docs/swagger';
+import { allowedOrigins } from './lib/origins';
 
 // app.ts ARMA la aplicacion, pero no la enciende.
 // Asi las pruebas pueden usar la app sin abrir un puerto. La enciende index.ts.
 export const app = express();
 
-app.use(express.json());
+// En Render la API esta detras de un proxy: sin esto, todos los visitantes parecen la misma IP.
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
+app.use(helmet()); // cabeceras de seguridad
+app.use(cors({ origin: allowedOrigins(), exposedHeaders: ['X-Total-Count'] })); // que paginas pueden usar la API
+app.use(express.json({ limit: '100kb' }));
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok' });

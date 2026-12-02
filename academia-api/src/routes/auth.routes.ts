@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { register, login, me } from '../controllers/auth.controller';
 import { requireAuth } from '../middlewares/auth.middleware';
+import { loginLimiter } from '../middlewares/rate-limit.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { registerSchema, loginSchema } from '../schemas/auth.schema';
 
@@ -65,8 +66,9 @@ router.post('/register', validate(registerSchema), register);
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/Error' }
+ *       429: { $ref: '#/components/responses/TooManyRequests' }
  */
-router.post('/login', validate(loginSchema), login);
+router.post('/login', loginLimiter, validate(loginSchema), login);
 
 /**
  * @swagger

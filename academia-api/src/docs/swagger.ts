@@ -1,3 +1,4 @@
+import path from 'node:path';
 import swaggerJsdoc from 'swagger-jsdoc';
 
 // La documentacion se arma con dos piezas:
@@ -126,9 +127,14 @@ export const swaggerSpec = swaggerJsdoc({
           description: 'Ya existe un registro con ese valor unico (DUPLICATE, EMAIL_TAKEN)',
           content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
         },
+        TooManyRequests: {
+          description: 'Demasiados intentos fallidos (TOO_MANY_REQUESTS)',
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+        },
       },
     },
   },
-  // Donde buscar los comentarios @swagger.
-  apis: ['./src/routes/*.ts'],
+  // Donde buscar los comentarios @swagger: la carpeta routes que esta al lado de docs.
+  // Con npm run dev es src/routes (.ts); con npm start o en Docker es dist/routes (.js).
+  apis: [path.join(__dirname, '../routes/*.{ts,js}').split(path.sep).join('/')],
 });
