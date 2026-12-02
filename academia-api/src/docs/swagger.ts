@@ -11,7 +11,7 @@ export const swaggerSpec = swaggerJsdoc({
       title: 'AcademiaAPI',
       version: '1.0.0',
       description:
-        'API de gestion de cursos e instructores. Para las rutas con candado: ' +
+        'API de gestion de cursos, instructores y matriculas. Para las rutas con candado: ' +
         'haga login, copie el token y peguelo en el boton Authorize.',
     },
     // URL relativa: funciona igual en localhost y cuando la API este desplegada.
@@ -19,6 +19,7 @@ export const swaggerSpec = swaggerJsdoc({
     tags: [
       { name: 'Auth', description: 'Registro, login y perfil' },
       { name: 'Courses', description: 'Cursos' },
+      { name: 'Enrollments', description: 'Matriculas (solo STUDENT)' },
       { name: 'Instructors', description: 'Instructores (solo ADMIN escribe)' },
     ],
     components: {
@@ -36,6 +37,49 @@ export const swaggerSpec = swaggerJsdoc({
             capacity: { type: 'integer', example: 30 },
             instructorId: { type: 'integer', nullable: true, example: 1 },
           },
+        },
+        Enrollment: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 5 },
+            studentId: { type: 'integer', example: 2 },
+            courseId: { type: 'integer', example: 2 },
+            status: { type: 'string', enum: ['CONFIRMED', 'CANCELLED'], example: 'CONFIRMED' },
+            enrolledAt: { type: 'string', format: 'date-time', example: '2026-12-02T18:30:00.000Z' },
+          },
+        },
+        // allOf = "todo lo de Enrollment, y ademas...".
+        MyEnrollment: {
+          allOf: [
+            { $ref: '#/components/schemas/Enrollment' },
+            {
+              type: 'object',
+              properties: {
+                course: {
+                  type: 'object',
+                  properties: { id: { type: 'integer', example: 2 }, title: { type: 'string', example: 'Calculo' } },
+                },
+              },
+            },
+          ],
+        },
+        CourseEnrollment: {
+          allOf: [
+            { $ref: '#/components/schemas/Enrollment' },
+            {
+              type: 'object',
+              properties: {
+                student: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'integer', example: 2 },
+                    name: { type: 'string', example: 'Luis Rojas' },
+                    email: { type: 'string', format: 'email', example: 'luis@estudiante.edu' },
+                  },
+                },
+              },
+            },
+          ],
         },
         CourseInput: {
           type: 'object',
@@ -116,7 +160,7 @@ export const swaggerSpec = swaggerJsdoc({
           content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
         },
         Forbidden: {
-          description: 'El rol o el usuario no tiene permiso (FORBIDDEN_ROLE, NOT_COURSE_OWNER)',
+          description: 'El rol o el usuario no tiene permiso (FORBIDDEN_ROLE, NOT_COURSE_OWNER, NOT_ENROLLMENT_OWNER)',
           content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
         },
         NotFound: {
@@ -124,7 +168,7 @@ export const swaggerSpec = swaggerJsdoc({
           content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
         },
         Conflict: {
-          description: 'Ya existe un registro con ese valor unico (DUPLICATE, EMAIL_TAKEN)',
+          description: 'Valor repetido (DUPLICATE, EMAIL_TAKEN) o hay datos que dependen de el (RELATION_CONFLICT)',
           content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
         },
         TooManyRequests: {

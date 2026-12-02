@@ -67,6 +67,7 @@ router.post('/', requireAuth, requireRole('ADMIN'), validate(createInstructorSch
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/Instructor' }
+ *       400: { $ref: '#/components/responses/ValidationError' }
  *       404: { $ref: '#/components/responses/NotFound' }
  *   put:
  *     summary: Editar un instructor (solo ADMIN)
@@ -95,6 +96,7 @@ router.post('/', requireAuth, requireRole('ADMIN'), validate(createInstructorSch
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
+ *       409: { $ref: '#/components/responses/Conflict' }
  *   delete:
  *     summary: Borrar un instructor (solo ADMIN)
  *     tags: [Instructors]
@@ -104,9 +106,11 @@ router.post('/', requireAuth, requireRole('ADMIN'), validate(createInstructorSch
  *       - $ref: '#/components/parameters/IdParam'
  *     responses:
  *       204: { description: Instructor borrado, sin cuerpo }
+ *       400: { $ref: '#/components/responses/ValidationError' }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
+ *       409: { $ref: '#/components/responses/Conflict' }
  */
 router.get('/:id', id, getInstructorById);
 router.put('/:id', requireAuth, requireRole('ADMIN'), id, validate(updateInstructorSchema), updateInstructor);

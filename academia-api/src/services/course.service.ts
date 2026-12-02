@@ -24,9 +24,8 @@ export async function createCourse(data: CourseInput, user: AuthUser) {
   return courseRepository.create(data);
 }
 
-// Autorizacion por dueno del recurso: antes lanzaba Error('NOT_FOUND') y el controlador
-// comparaba textos. Ahora el error ya trae su codigo HTTP.
-async function assertOwner(id: number, user: AuthUser) {
+// Autorizacion por dueno del recurso: el rol no basta, el curso tiene que ser suyo.
+export async function assertOwner(id: number, user: AuthUser) {
   const course = await courseRepository.findWithOwner(id);
   if (!course) throw new AppError(404, 'Curso no encontrado', 'COURSE_NOT_FOUND');
   if (user.role !== 'ADMIN' && course.instructor?.userId !== user.id) {

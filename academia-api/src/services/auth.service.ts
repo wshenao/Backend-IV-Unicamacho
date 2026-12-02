@@ -13,7 +13,7 @@ function getSecret(): string {
 // Registro publico: SIEMPRE crea un STUDENT. El rol nunca se toma del body.
 export async function register({ name, email, password }: RegisterInput) {
   const hashedPassword = await bcrypt.hash(password, 10);
-  const user = await userRepository.create({ name, email, password: hashedPassword, role: 'STUDENT' });
+  const user = await userRepository.createStudentAccount({ name, email, password: hashedPassword });
   if (!user) throw new AppError(409, 'El email ya esta registrado', 'EMAIL_TAKEN');
   return user;
 }

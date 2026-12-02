@@ -36,7 +36,7 @@ async function main() {
     update: {},
     create: { name: 'Ana Torres', email: 'ana@estudiante.edu' },
   });
-  await prisma.student.upsert({
+  const luis = await prisma.student.upsert({
     where: { email: 'luis@estudiante.edu' },
     update: {},
     create: { name: 'Luis Rojas', email: 'luis@estudiante.edu' },
@@ -50,11 +50,14 @@ async function main() {
   });
 
   // 4. Cuentas para iniciar sesion (contrasena de prueba: Clave123*).
-  //    Se guarda el hash, nunca el texto. Los INSTRUCTOR quedan vinculados a su perfil de instructor.
+  //    Se guarda el hash, nunca el texto. Los INSTRUCTOR quedan vinculados a su perfil de instructor
+  //    y los STUDENT a su perfil de estudiante.
   const cuentas = [
-    { name: 'Administrador', email: 'admin@academia.edu', role: 'ADMIN' as const, instructorId: null },
-    { name: 'Williams Henao', email: 'williams@academia.edu', role: 'INSTRUCTOR' as const, instructorId: williams.id },
-    { name: 'Laura Gomez', email: 'laura@academia.edu', role: 'INSTRUCTOR' as const, instructorId: laura.id },
+    { name: 'Administrador', email: 'admin@academia.edu', role: 'ADMIN' as const, instructorId: null, studentId: null },
+    { name: 'Williams Henao', email: 'williams@academia.edu', role: 'INSTRUCTOR' as const, instructorId: williams.id, studentId: null },
+    { name: 'Laura Gomez', email: 'laura@academia.edu', role: 'INSTRUCTOR' as const, instructorId: laura.id, studentId: null },
+    { name: 'Ana Torres', email: 'ana@estudiante.edu', role: 'STUDENT' as const, instructorId: null, studentId: ana.id },
+    { name: 'Luis Rojas', email: 'luis@estudiante.edu', role: 'STUDENT' as const, instructorId: null, studentId: luis.id },
   ];
   for (const c of cuentas) {
     const user = await prisma.user.upsert({
@@ -65,6 +68,9 @@ async function main() {
     });
     if (c.instructorId) {
       await prisma.instructor.update({ where: { id: c.instructorId }, data: { userId: user.id } });
+    }
+    if (c.studentId) {
+      await prisma.student.update({ where: { id: c.studentId }, data: { userId: user.id } });
     }
   }
 

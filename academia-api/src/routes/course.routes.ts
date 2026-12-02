@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { getAllCourses, getCourseById, createCourse, updateCourse, deleteCourse } from '../controllers/course.controller';
+import { getCourseEnrollments } from '../controllers/enrollment.controller';
 import { requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { idParamSchema } from '../schemas/common.schema';
@@ -47,6 +48,31 @@ const id = validate(idParamSchema, 'params');
  */
 router.get('/', getAllCourses);
 router.post('/', requireAuth, requireRole('INSTRUCTOR', 'ADMIN'), validate(createCourseSchema), createCourse);
+
+/**
+ * @swagger
+ * /courses/{id}/enrollments:
+ *   get:
+ *     summary: Matriculados de un curso (su instructor dueno o ADMIN)
+ *     tags: [Courses]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/IdParam'
+ *     responses:
+ *       200:
+ *         description: Matriculas confirmadas con los datos del estudiante
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items: { $ref: '#/components/schemas/CourseEnrollment' }
+ *       400: { $ref: '#/components/responses/ValidationError' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ */
+router.get('/:id/enrollments', requireAuth, requireRole('INSTRUCTOR', 'ADMIN'), id, getCourseEnrollments);
 
 /**
  * @swagger
@@ -100,9 +126,11 @@ router.post('/', requireAuth, requireRole('INSTRUCTOR', 'ADMIN'), validate(creat
  *       - $ref: '#/components/parameters/IdParam'
  *     responses:
  *       204: { description: Curso borrado, sin cuerpo }
+ *       400: { $ref: '#/components/responses/ValidationError' }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
+ *       409: { $ref: '#/components/responses/Conflict' }
  */
 router.get('/:id', id, getCourseById);
 router.put('/:id', requireAuth, requireRole('INSTRUCTOR', 'ADMIN'), id, validate(updateCourseSchema), updateCourse);

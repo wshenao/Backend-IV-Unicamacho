@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import courseRoutes from './routes/course.routes';
+import enrollmentRoutes from './routes/enrollment.routes';
 import instructorRoutes from './routes/instructor.routes';
 import authRoutes from './routes/auth.routes';
 import { errorMiddleware, notFoundMiddleware } from './middlewares/error.middleware';
@@ -26,6 +27,7 @@ app.get('/health', (req, res) => {
 
 app.use('/auth', authRoutes);
 app.use('/courses', courseRoutes);
+app.use('/enrollments', enrollmentRoutes);
 app.use('/instructors', instructorRoutes);
 
 // Documentacion interactiva en /api-docs y el contrato en JSON para Postman o el frontend.

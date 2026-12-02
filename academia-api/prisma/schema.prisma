@@ -25,7 +25,7 @@ model User {
   password   String
   role       Role    @default(STUDENT)
   instructor Instructor?
-
+  student    Student?
 }
 
 
@@ -51,6 +51,8 @@ model Student {
   id          Int          @id @default(autoincrement())
   name        String
   email       String       @unique
+  userId      Int?         @unique
+  user        User?        @relation(fields: [userId], references: [id])
   enrollments Enrollment[]
 }
 
@@ -64,4 +66,5 @@ model Enrollment {
   course     Course           @relation(fields: [courseId], references: [id])
 
   @@unique([studentId, courseId])
+  @@index([courseId, status])
 }
