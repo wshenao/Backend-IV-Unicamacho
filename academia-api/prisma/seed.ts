@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
@@ -48,7 +49,7 @@ async function main() {
     create: { studentId: ana.id, courseId: backend.id },
   });
 
-  // 4. Clase 7: cuentas para iniciar sesion (contrasena de prueba: Clave123*).
+  // 4. Cuentas para iniciar sesion (contrasena de prueba: Clave123*).
   //    Se guarda el hash, nunca el texto. Los INSTRUCTOR quedan vinculados a su perfil de instructor.
   const cuentas = [
     { name: 'Administrador', email: 'admin@academia.edu', role: 'ADMIN' as const, instructorId: null },

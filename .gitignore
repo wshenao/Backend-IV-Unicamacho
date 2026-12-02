@@ -1,4 +1,6 @@
 node_modules/
+dist/
+coverage/
 .env
 *.log
-.Ds_Store
+.DS_Store
