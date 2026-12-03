@@ -9,10 +9,15 @@ export function inTransaction<T>(work: (db: Db) => Promise<T>): Promise<T> {
   return prisma.$transaction(work);
 }
 
+interface LockedCourse {
+  id: number;
+  capacity: number;
+}
+
 // FOR UPDATE aparta la fila del curso: si dos estudiantes piden el ultimo cupo
 // al mismo tiempo, el segundo espera a que termine el primero.
-export async function lockCourse(db: Db, courseId: number) {
-  const rows = await db.$queryRaw<{ id: number; capacity: number }[]>`
+export async function lockCourse(db: Db, courseId: number): Promise<LockedCourse | null> {
+  const rows = await db.$queryRaw<LockedCourse[]>`
     SELECT id, capacity FROM "Course" WHERE id = ${courseId} FOR UPDATE`;
   return rows[0] ?? null;
 }
