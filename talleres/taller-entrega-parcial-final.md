@@ -1133,7 +1133,7 @@ Para crear una clave:
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-El plan gratis se duerme cuando nadie lo usa. Abran la URL unos minutos antes de sustentar.
+El plan gratis se duerme cuando nadie lo usa. La primera petición puede tardar cerca de un minuto: es normal.
 
 ### 3.9 Frontend
 
