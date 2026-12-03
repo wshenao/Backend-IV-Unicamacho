@@ -1,7 +1,7 @@
 # Taller práctico · Entrega del parcial final
 
 **Programación V · Backend · UNIAJC · 2 de diciembre de 2026**
-Por equipo de proyecto. Se trabaja toda la clase. **Entrega: antes de la clase del 9 de diciembre**, día de la sustentación.
+Por equipo de proyecto. Se trabaja toda la clase. **Entrega: antes de la clase del 9 de diciembre**, por la tarea de Teams.
 
 ## Objetivo
 
@@ -19,7 +19,7 @@ La prueba es simple: alguien clona su repositorio en una carpeta nueva, sigue el
 | 4 | Pruebas | `npm test` en verde |
 | 5 | Docker, GitHub Actions y Render | La URL pública responde |
 | 6 | Frontend conectado | Login, lista y una acción desde la página |
-| 7 | README, guion y clon en carpeta nueva | Funciona desde cero |
+| 7 | README y clon en carpeta nueva | Funciona desde cero |
 
 Trabajen en ramas y unan a `main` con pull request. **Cada integrante debe tener commits propios.**
 
@@ -69,7 +69,6 @@ su-repositorio/
 ├── frontend/                  página que usa la API
 └── docs/
     ├── codigos-de-error.md
-    ├── guion-sustentacion.md
     └── capturas/
 ```
 
@@ -1498,45 +1497,21 @@ git push -f origin parcial-final
 
 ---
 
-## Parte 5 · La sustentación (9 de diciembre)
+## Parte 5 · Cómo se revisa la entrega
 
-Cada equipo tiene 8 minutos. Hablan **todos** los integrantes.
+No hay sustentación: se revisa el repositorio. Por eso el README tiene que bastar para encenderlo sin preguntarles nada. El profesor va a:
 
-| Parte | Tiempo | Qué se muestra |
-|---|---|---|
-| Problema | 30 s | Qué resuelve y para quién |
-| Demo | 3 a 4 min | El sistema funcionando, desde la página y desde Swagger |
-| Decisiones técnicas | 2 a 3 min | La regla del negocio, la seguridad y las pruebas, con el código a la vista |
-| Aprendizajes | 1 min | Qué costó y cómo lo resolvieron |
-| Cierre | 30 s | URL pública y qué sigue |
-
-**En la demo se pide:**
-
-- [ ] Encender el sistema siguiendo el README.
-- [ ] `npm test` en verde.
-- [ ] Registrar un usuario con datos que dé el profesor y entrar.
+- [ ] Clonar `main` con la etiqueta `parcial-final` y encender el sistema siguiendo el README.
+- [ ] Ejecutar `npm test` y `npm run build`.
+- [ ] Registrar un usuario nuevo y entrar.
 - [ ] Cumplir la regla del negocio y luego romperla: debe salir el error correcto.
 - [ ] Repetir un dato único: 409.
 - [ ] Entrar sin token (401), con un rol sin permiso (403) y a lo de otra persona (403).
 - [ ] Hacer el mismo flujo desde el frontend.
+- [ ] Abrir la URL pública.
+- [ ] Revisar los commits de cada integrante.
 
-**Entrevista individual.** A cada integrante se le pide mostrar un commit suyo y explicarlo. Deben poder explicar cualquier parte del proyecto, aunque la haya escrito otra persona.
-
-Escriban su plan en `docs/guion-sustentacion.md`: qué dice cada quien y qué harán si el internet falla.
-
-```markdown
-# Guion de la sustentación (8 minutos)
-
-| Parte | Tiempo | Qué decimos o mostramos | Quién |
-|---|---|---|---|
-| 1. Problema | 30 s | Una academia necesita controlar cursos, cupos y matrículas sin sobrevender cupos | Nombre |
-| 2. Demo | 3 a 4 min | Entrar como estudiante → buscar un curso → matricularse → error de cupo lleno → cancelar. Entrar como instructor en Swagger → ver matriculados → editar un curso ajeno (403) | Nombre |
-| 3. Decisiones técnicas | 2 a 3 min | Capas; transacción con bloqueo para el último cupo; JWT y dueño del recurso; pruebas | Nombre |
-| 4. Aprendizajes | 1 min | Una cosa que costó y cómo se resolvió | Todos |
-| 5. Cierre | 30 s | URL pública y qué sigue | Nombre |
-
-**Plan B:** si Render o el internet fallan, la demo se hace en local con `docker compose up`.
-```
+Hagan ustedes mismos estas pruebas antes de entregar.
 
 ---
 

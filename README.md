@@ -107,7 +107,7 @@ academia-api/
   tests/                   unitarias y de integración
   Dockerfile  docker-compose.yml
 frontend/                  página que usa la API
-docs/                      errores, capturas y guion
+docs/                      errores y capturas
 ```
 
 ## Desplegar en Render
