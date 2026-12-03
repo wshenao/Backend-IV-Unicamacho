@@ -1007,8 +1007,6 @@ tests
 **`docker-compose.yml`, archivo completo:** cambien los nombres y las claves por los suyos.
 
 ```yaml
-name: academia-parcial-final
-
 services:
   postgres:
     image: postgres:16-alpine

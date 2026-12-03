@@ -1,10 +1,18 @@
 # Academia API
 
-API para manejar cursos, instructores y matrículas de una academia. Controla los cupos: nunca matricula a más estudiantes de los que caben.
+API para manejar cursos, instructores y matrículas de una academia.
 
-- **URL pública:** _(pegar aquí la URL de Render)_
+**Problema que resuelve:** cuando muchas personas se matriculan al mismo tiempo, una academia puede vender más cupos de los que tiene.
+
+> Proyecto de ejemplo de Programación V · Backend · UNIAJC. Los equipos lo usan como guía para su propio proyecto.
+
+- **URL pública:** pendiente de despliegue en Render
 - **Documentación:** `/api-docs`
-- **Equipo:** _(nombre y usuario de GitHub de cada integrante)_
+- **Frontend:** carpeta [frontend](frontend)
+
+| Integrante | GitHub | Qué hizo |
+|---|---|---|
+| William Henao | [@wshenao](https://github.com/wshenao) | Todo el proyecto de ejemplo |
 
 ![Documentación en Swagger](docs/capturas/swagger.png)
 
@@ -71,6 +79,10 @@ npm test -- --coverage   # con cobertura
 
 Usan su propia base (`academia_db_test`): no tocan los datos de desarrollo.
 
+## Regla del negocio
+
+Un estudiante solo se matricula si el curso existe, no está ya matriculado y **queda cupo**. Todo pasa en una transacción que aparta la fila del curso (`FOR UPDATE`): si dos personas piden el último cupo al mismo tiempo, solo entra una y la otra recibe 409 `COURSE_FULL`. Está en `src/services/enrollment.service.ts`.
+
 ## Rutas
 
 | Método | Ruta | Quién |
@@ -124,6 +136,7 @@ $env:DATABASE_URL="postgresql://..."; npm run seed
 ```
 
 7. Ponga la URL pública en este README y en `frontend/config.js`.
+8. Agregue la dirección del frontend publicado en `CORS_ORIGIN`.
 
 ## Talleres
 
