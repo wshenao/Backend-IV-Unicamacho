@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academia</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Academia</h1>
+    <div id="sesion" hidden>
+      <span id="usuario"></span>
+      <button id="salir" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="mensaje" role="status" hidden></p>
+
+    <form id="form-login">
+      <h2>Iniciar sesión</h2>
+      <label>Correo <input name="email" type="email" autocomplete="username" required></label>
+      <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+      <button>Entrar</button>
+    </form>
+
+    <section id="mis-matriculas" hidden>
+      <h2>Mis matrículas</h2>
+      <ul id="lista-matriculas"></ul>
+    </section>
+
+    <section>
+      <h2>Cursos</h2>
+      <form id="form-buscar">
+        <label>Buscar <input name="search" type="search" placeholder="Parte del título"></label>
+        <button>Buscar</button>
+      </form>
+      <p id="conteo"></p>
+      <ul id="lista-cursos"></ul>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
